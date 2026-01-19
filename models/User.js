@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
 
 const userSchema = new mongoose.Schema({
     name:{
@@ -10,12 +11,49 @@ const userSchema = new mongoose.Schema({
         required:true,
         unique:true
     },
+    username:{
+        type:String,
+        required :true
+    },
     password:{
         type:String,
-        required:true
+        required:true,
+        
     }
 });
 
+
+userSchema.pre('save', async function(next){
+    const user = this;
+
+    //agar password change hi nhi hua
+    if(!user.isModified('password')) return next();
+
+    try{
+        //salt generate
+        const salt = await bcrypt.genSalt(10);
+
+        //password hash karo
+        const hashedPassword = await bcrypt.hash(user.password, salt);
+
+        //original password replace karo
+        user.password = hashedPassword;
+
+        next();
+    }catch(err){
+        next(err);
+    }
+})
+
+userSchema.methods.comparePassword = async function(candidatePassword){
+    try{
+        //user bcrypt to comapre the provided password with the hashed password
+        const isMatch = await bcrypt.compare(candidatePassword,this.password);
+        return isMatch;
+    }catch(err){
+        throw err;
+    }
+}
 //create user model
 const User = mongoose.model('User', userSchema);
 module.exports = User;

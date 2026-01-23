@@ -23,11 +23,13 @@ const userSchema = new mongoose.Schema({
 });
 
 
-userSchema.pre('save', async function(next){
-    const user = this;
+//pre('save') — Password HASHING (Signup time)
+userSchema.pre('save', async function(){
+    const user = this; //current user object hai 
+    // ex - Signup form bhar ke jo banda aaya wahi this hai 
 
     //agar password change hi nhi hua
-    if(!user.isModified('password')) return next();
+    if(!user.isModified('password')) return;
 
     try{
         //salt generate
@@ -39,12 +41,15 @@ userSchema.pre('save', async function(next){
         //original password replace karo
         user.password = hashedPassword;
 
-        next();
+        
     }catch(err){
-        next(err);
+        throw err;
     }
 })
 
+
+
+//comparePassword() — Password CHECK (Login time)
 userSchema.methods.comparePassword = async function(candidatePassword){
     try{
         //user bcrypt to comapre the provided password with the hashed password

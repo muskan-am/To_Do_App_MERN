@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
 
 
 //pre('save') — Password HASHING (Signup time)
-userSchema.pre('save', async function(){
+userSchema.pre('save', async function(next){
     const user = this; //current user object hai 
     // ex - Signup form bhar ke jo banda aaya wahi this hai 
 
@@ -41,9 +41,9 @@ userSchema.pre('save', async function(){
         //original password replace karo
         user.password = hashedPassword;
 
-        
+        next();
     }catch(err){
-        throw err;
+        next(err);
     }
 })
 
@@ -56,7 +56,7 @@ userSchema.methods.comparePassword = async function(candidatePassword){
         const isMatch = await bcrypt.compare(candidatePassword,this.password);
         return isMatch;
     }catch(err){
-        throw err;
+        return err;
     }
 }
 //create user model

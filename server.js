@@ -3,6 +3,7 @@ require('dotenv').config();
 const app = express();
 const  db = require('./db');
 
+
 const bodyParser = require('body-parser');
 app.use(bodyParser.json()); //req.body se data extract karta hai
 
@@ -19,8 +20,10 @@ app.get('/', (req,res)=>{
 });
 
 //Router
+const todoRouter = require('./router/todoRouter');
 const userRouter = require('./router/userRouter');
 app.use('/', userRouter); 
+app.use('/', todoRouter);
 
 
 const PORT = process.env.PORT||3000; 
